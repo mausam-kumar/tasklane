@@ -15,13 +15,30 @@ The code-along project from the React series on YouTube. Each tag is the code at
 | e03-ch2 | E03 chapter 2 |
 | e03-ch3 | E03 chapter 3 |
 | e03-end | E03 chapter 4 (end of E03) |
+| e04-start | E04 · Identity, position and keys: one file per component |
+| e04-ch1 | E04 chapter 1: state lives at a place in the tree |
+| e04-ch2 | E04 chapter 2: same place, different type |
+| e04-ch3 | E04 chapter 3: keys tell React which item is which |
+| e04-end | E04 chapter 4: reset state with a key (end of E04) |
+| e05-ch1 | E05 · Structuring state, chapter 1: calculate, don't store |
+| e05-ch2 | E05 chapter 2: store the id, one status |
+| e05-ch3 | E05 chapter 3: lift state up, columns |
+| e05-end | E05 chapter 4: useReducer with typed actions (end of E05) |
+| e06-ch1 | E06 · Effects are synchronization, chapter 1: the tab title |
+| e06-ch2 | E06 chapter 2: dependencies and Object.is |
+| e06-ch3 | E06 chapter 3: cleanup |
+| e06-end | E06 chapter 4: load the board, keep the dependency rule (end of E06) |
+| e07-ch1 | E07 · Fetching in an effect, chapter 1: loading and error |
+| e07-ch2 | E07 chapter 2: race conditions |
+| e07-ch3 | E07 chapter 3: AbortController |
+| e07-end | E07 chapter 4: what effects still don't do (end of E07) |
 
 To get one checkpoint:
 
 ```
 git clone https://github.com/mausam-kumar/tasklane
 cd tasklane
-git checkout e02-ch3
+git checkout e05-ch3
 npm install
 npm run dev
 ```
