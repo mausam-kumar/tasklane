@@ -34,19 +34,22 @@ function TaskList() {
   console.log('TaskList rendered')
   return (
     <ul>
-      <TaskCard title="Write the plan" />
-      <TaskCard title="Build the demo" />
-      <TaskCard title="Record the video" />
+      <TaskCard number={1} title="Write the plan" />
+      <TaskCard number={2} title="Build the demo" />
+      <TaskCard number={3} title="Record the video" />
     </ul>
   )
 }
 
-function TaskCard({ title }: { title: string }) {
+function TaskCard({ number, title }: {
+  number: number
+  title: string
+}) {
   console.log('TaskCard rendered:', title)
   const [votes, setVotes] = useState(0)
   return (
     <li>
-      {title} <input placeholder="Note" />
+      #{number} {title} <input placeholder="Note" />
       <button onClick={() => setVotes(votes + 1)}>
         Votes: {votes}
       </button>
