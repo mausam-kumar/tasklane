@@ -1,4 +1,4 @@
-import { useReducer, useState } from 'react'
+import { useEffect, useReducer, useState } from 'react'
 import { TASKS, type Status } from './tasks'
 import { tasksReducer } from './tasksReducer'
 import { Panel } from './Panel'
@@ -57,6 +57,13 @@ export function Board() {
 
   const doneCount =
     tasks.filter(t => t.status === 'done').length
+  const open = tasks.length - doneCount
+
+  useEffect(() => {
+    document.title = `(${open}) Tasklane`
+    console.log('title effect')
+  }, [open])
+
   const shown = hideDone
     ? tasks.filter(t => t.status !== 'done')
     : tasks
