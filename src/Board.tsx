@@ -1,17 +1,11 @@
 import { useEffect, useReducer, useState } from 'react'
-import { TASKS, type Status, type Task } from './tasks'
+import { type Status } from './tasks'
 import { tasksReducer } from './tasksReducer'
 import { Panel } from './Panel'
 import { TaskList } from './TaskList'
 import { TaskEditor } from './TaskEditor'
 import { FilterBar } from './FilterBar'
-
-const KEY = 'tasklane-tasks'
-
-function loadTasks(fallback: Task[]): Task[] {
-  const saved = localStorage.getItem(KEY)
-  return saved ? JSON.parse(saved) : fallback
-}
+import { fetchTasks, type BoardId } from './api'
 
 const COLUMNS: [Status, string][] = [
   ['todo', 'To do'],
@@ -19,15 +13,31 @@ const COLUMNS: [Status, string][] = [
   ['done', 'Done'],
 ]
 
+type FetchStatus = 'loading' | 'ready' | 'error'
+
 export function Board() {
   console.log('Board rendered')
-  const [tasks, dispatch] =
-    useReducer(tasksReducer, TASKS, loadTasks)
+  const [tasks, dispatch] = useReducer(tasksReducer, [])
   const [text, setText] = useState('')
   const [hideDone, setHideDone] = useState(false)
   const [query, setQuery] = useState('')
   const [selectedId, setSelectedId] =
     useState<string | null>(null)
+  const [boardId, setBoardId] =
+    useState<BoardId>('work')
+  const [fetchStatus, setFetchStatus] =
+    useState<FetchStatus>('loading')
+  const [attempt, setAttempt] = useState(0)
+
+  function chooseBoard(id: BoardId) {
+    setBoardId(id)
+    setFetchStatus('loading')
+  }
+
+  function retry() {
+    setFetchStatus('loading')
+    setAttempt(a => a + 1)
+  }
 
   function handleAdd() {
     dispatch({
@@ -72,10 +82,13 @@ export function Board() {
   }, [open])
 
   useEffect(() => {
-    const json = JSON.stringify(tasks)
-    localStorage.setItem(KEY, json)
-    console.log('saved')
-  }, [tasks])
+    fetchTasks(boardId)
+      .then(data => {
+        dispatch({ type: 'loaded', tasks: data })
+        setFetchStatus('ready')
+      })
+      .catch(() => setFetchStatus('error'))
+  }, [boardId, attempt])
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -98,10 +111,23 @@ export function Board() {
   const inColumn = (status: Status) =>
     found.filter(t => t.status === status)
   const selected = tasks.find(t => t.id === selectedId)
+  const ready = fetchStatus === 'ready'
 
   return (
     <main>
-      <h1>Tasklane</h1>
+      <h1>Tasklane: {boardId}</h1>
+      <button
+        disabled={boardId === 'work'}
+        onClick={() => chooseBoard('work')}
+      >
+        Work
+      </button>
+      <button
+        disabled={boardId === 'home'}
+        onClick={() => chooseBoard('home')}
+      >
+        Home
+      </button>
       <p>{doneCount} of {tasks.length} done</p>
       <input
         value={text}
@@ -121,8 +147,15 @@ export function Board() {
           onSave={title => rename(selected.id, title)}
         />
       )}
+      {fetchStatus === 'loading' && <p>Loading…</p>}
+      {fetchStatus === 'error' && (
+        <p>
+          Could not load the board.{' '}
+          <button onClick={retry}>Retry</button>
+        </p>
+      )}
       <Panel>
-        {COLUMNS.map(([status, title]) => (
+        {ready && COLUMNS.map(([status, title]) => (
           <div key={status}>
             <h2>{title}</h2>
             <TaskList
