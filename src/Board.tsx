@@ -1,10 +1,17 @@
 import { useEffect, useReducer, useState } from 'react'
-import { TASKS, type Status } from './tasks'
+import { TASKS, type Status, type Task } from './tasks'
 import { tasksReducer } from './tasksReducer'
 import { Panel } from './Panel'
 import { TaskList } from './TaskList'
 import { TaskEditor } from './TaskEditor'
 import { FilterBar } from './FilterBar'
+
+const KEY = 'tasklane-tasks'
+
+function loadTasks(fallback: Task[]): Task[] {
+  const saved = localStorage.getItem(KEY)
+  return saved ? JSON.parse(saved) : fallback
+}
 
 const COLUMNS: [Status, string][] = [
   ['todo', 'To do'],
@@ -15,7 +22,7 @@ const COLUMNS: [Status, string][] = [
 export function Board() {
   console.log('Board rendered')
   const [tasks, dispatch] =
-    useReducer(tasksReducer, TASKS)
+    useReducer(tasksReducer, TASKS, loadTasks)
   const [text, setText] = useState('')
   const [hideDone, setHideDone] = useState(false)
   const [query, setQuery] = useState('')
@@ -65,9 +72,8 @@ export function Board() {
   }, [open])
 
   useEffect(() => {
-    const storage = { key: 'tasklane-tasks' }
     const json = JSON.stringify(tasks)
-    localStorage.setItem(storage.key, json)
+    localStorage.setItem(KEY, json)
     console.log('saved')
   }, [tasks])
 
