@@ -1,16 +1,25 @@
 import { useState, type ReactNode } from 'react'
 import { saveLike } from './api'
 
+type Item = { id: string; text: string; done: boolean }
+
 type Task = {
   id: string
   title: string
   done: boolean
+  items: Item[]
 }
 
 const TASKS: Task[] = [
-  { id: 't1', title: 'Write the plan', done: false },
-  { id: 't2', title: 'Build the demo', done: false },
-  { id: 't3', title: 'Record the video', done: false },
+  { id: 't1', title: 'Write the plan', done: false,
+    items: [
+      { id: 'c1', text: 'List the steps', done: false },
+      { id: 'c2', text: 'Pick a date', done: false },
+    ] },
+  { id: 't2', title: 'Build the demo', done: false,
+    items: [{ id: 'c3', text: 'Set up', done: false }] },
+  { id: 't3', title: 'Record the video', done: false,
+    items: [] },
 ]
 
 export default function App() {
@@ -28,6 +37,7 @@ function Board() {
       id: crypto.randomUUID(),
       title: text,
       done: false,
+      items: [],
     }
     setTasks([...tasks, task])
     setText('')
@@ -38,6 +48,17 @@ function Board() {
     setTasks(tasks.map(t =>
       t.id === id ? { ...t, done: !t.done } : t
     ))
+  }
+
+  function toggleItem(id: string, itemId: string) {
+    const next = tasks.map(t => {
+      if (t.id !== id) return t
+      const items = t.items.map(i =>
+        i.id === itemId ? { ...i, done: !i.done } : i
+      )
+      return { ...t, items }
+    })
+    setTasks(next)
   }
 
   function remove(id: string) {
@@ -69,6 +90,7 @@ function Board() {
           tasks={tasks}
           onToggle={toggle}
           onDelete={remove}
+          onToggleItem={toggleItem}
         />
       </Panel>
     </main>
@@ -95,10 +117,13 @@ function Panel({ children }: { children: ReactNode }) {
   )
 }
 
-function TaskList({ tasks, onToggle, onDelete }: {
+function TaskList({
+  tasks, onToggle, onDelete, onToggleItem,
+}: {
   tasks: Task[]
   onToggle: (id: string) => void
   onDelete: (id: string) => void
+  onToggleItem: (id: string, itemId: string) => void
 }) {
   console.log('TaskList rendered')
   return (
@@ -110,17 +135,23 @@ function TaskList({ tasks, onToggle, onDelete }: {
           task={task}
           onToggle={() => onToggle(task.id)}
           onDelete={() => onDelete(task.id)}
+          onToggleItem={itemId =>
+            onToggleItem(task.id, itemId)
+          }
         />
       ))}
     </ul>
   )
 }
 
-function TaskCard({ number, task, onToggle, onDelete }: {
+function TaskCard({
+  number, task, onToggle, onDelete, onToggleItem,
+}: {
   number: number
   task: Task
   onToggle: () => void
   onDelete: () => void
+  onToggleItem: (itemId: string) => void
 }) {
   console.log('TaskCard rendered:', task.title)
   const [votes, setVotes] = useState(0)
@@ -136,6 +167,18 @@ function TaskCard({ number, task, onToggle, onDelete }: {
         Votes: {votes}
       </button>
       <button onClick={onDelete}>Delete</button>
+      <ul>
+        {task.items.map(item => (
+          <li key={item.id}>
+            <input
+              type="checkbox"
+              checked={item.done}
+              onChange={() => onToggleItem(item.id)}
+            />
+            {item.text}
+          </li>
+        ))}
+      </ul>
     </li>
   )
 }
