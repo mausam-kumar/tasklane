@@ -4,12 +4,14 @@ import { CommentBox } from './CommentBox'
 
 export function TaskCard({
   number, task, onToggle, onDelete, onToggleItem,
+  onEdit,
 }: {
   number: number
   task: Task
   onToggle: () => void
   onDelete: () => void
   onToggleItem: (itemId: string) => void
+  onEdit: () => void
 }) {
   console.log('TaskCard rendered:', task.title)
   const [votes, setVotes] = useState(0)
@@ -26,6 +28,7 @@ export function TaskCard({
         Votes: {votes}
       </button>
       <button onClick={onDelete}>Delete</button>
+      <button onClick={onEdit}>Edit</button>
       <ul>
         {task.items.map(item => (
           <li key={item.id}>

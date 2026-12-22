@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { TASKS } from './tasks'
 import { Panel } from './Panel'
 import { TaskList } from './TaskList'
+import { TaskEditor } from './TaskEditor'
 
 export function Board() {
   console.log('Board rendered')
@@ -9,6 +10,8 @@ export function Board() {
   const [text, setText] = useState('')
   const [previous, setPrevious] = useState(tasks)
   const [hideDone, setHideDone] = useState(false)
+  const [selectedId, setSelectedId] =
+    useState<string | null>(null)
 
   function handleAdd() {
     const task = {
@@ -39,6 +42,12 @@ export function Board() {
     setTasks(next)
   }
 
+  function rename(id: string, title: string) {
+    setTasks(tasks.map(t =>
+      t.id === id ? { ...t, title } : t
+    ))
+  }
+
   function remove(id: string) {
     setTasks(tasks.filter(t => t.id !== id))
   }
@@ -56,6 +65,7 @@ export function Board() {
   const shown = hideDone
     ? tasks.filter(t => !t.done)
     : tasks
+  const selected = tasks.find(t => t.id === selectedId)
 
   return (
     <main>
@@ -70,12 +80,20 @@ export function Board() {
       <button onClick={() => setHideDone(!hideDone)}>
         {hideDone ? 'Show done' : 'Hide done'}
       </button>
+      {selected && (
+        <TaskEditor
+          key={selectedId}
+          task={selected}
+          onSave={title => rename(selected.id, title)}
+        />
+      )}
       <Panel>
         <TaskList
           tasks={shown}
           onToggle={toggle}
           onDelete={remove}
           onToggleItem={toggleItem}
+          onEdit={setSelectedId}
         />
       </Panel>
     </main>
