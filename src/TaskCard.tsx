@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Task } from './tasks'
+import { CommentBox } from './CommentBox'
 
 export function TaskCard({
   number, task, onToggle, onDelete, onToggleItem,
@@ -12,6 +13,7 @@ export function TaskCard({
 }) {
   console.log('TaskCard rendered:', task.title)
   const [votes, setVotes] = useState(0)
+
   return (
     <li>
       <input
@@ -19,7 +21,7 @@ export function TaskCard({
         checked={task.done}
         onChange={onToggle}
       />
-      #{number} {task.title} <input placeholder="Note" />
+      #{number} {task.title} <CommentBox />
       <button onClick={() => setVotes(votes + 1)}>
         Votes: {votes}
       </button>
