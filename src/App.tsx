@@ -19,9 +19,17 @@ function Board() {
 function Panel({ children }: { children: ReactNode }) {
   console.log('Panel rendered')
   const [likes, setLikes] = useState(0)
+
+  function handleLike() {
+    const next = likes + 1
+    setLikes(next)
+    console.log('likes is', likes)
+    console.log('next is', next)
+  }
+
   return (
     <section>
-      <button onClick={() => setLikes(likes + 1)}>
+      <button onClick={handleLike}>
         Likes: {likes}
       </button>
       <button onClick={() => setLikes(0)}>Reset</button>
