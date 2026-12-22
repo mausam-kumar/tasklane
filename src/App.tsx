@@ -21,6 +21,7 @@ function Board() {
   console.log('Board rendered')
   const [tasks, setTasks] = useState(TASKS)
   const [text, setText] = useState('')
+  const [previous, setPrevious] = useState(tasks)
 
   function handleAdd() {
     const task = {
@@ -32,6 +33,17 @@ function Board() {
     setText('')
   }
 
+  function toggle(id: string) {
+    setPrevious(tasks)
+    setTasks(tasks.map(t =>
+      t.id === id ? { ...t, done: !t.done } : t
+    ))
+  }
+
+  function undo() {
+    setTasks(previous)
+  }
+
   return (
     <main>
       <h1>Tasklane</h1>
@@ -40,8 +52,9 @@ function Board() {
         onChange={e => setText(e.target.value)}
       />
       <button onClick={handleAdd}>Add</button>
+      <button onClick={undo}>Undo</button>
       <Panel>
-        <TaskList tasks={tasks} />
+        <TaskList tasks={tasks} onToggle={toggle} />
       </Panel>
     </main>
   )
@@ -67,7 +80,10 @@ function Panel({ children }: { children: ReactNode }) {
   )
 }
 
-function TaskList({ tasks }: { tasks: Task[] }) {
+function TaskList({ tasks, onToggle }: {
+  tasks: Task[]
+  onToggle: (id: string) => void
+}) {
   console.log('TaskList rendered')
   return (
     <ul>
@@ -76,20 +92,27 @@ function TaskList({ tasks }: { tasks: Task[] }) {
           key={task.id}
           number={i + 1}
           task={task}
+          onToggle={() => onToggle(task.id)}
         />
       ))}
     </ul>
   )
 }
 
-function TaskCard({ number, task }: {
+function TaskCard({ number, task, onToggle }: {
   number: number
   task: Task
+  onToggle: () => void
 }) {
   console.log('TaskCard rendered:', task.title)
   const [votes, setVotes] = useState(0)
   return (
     <li>
+      <input
+        type="checkbox"
+        checked={task.done}
+        onChange={onToggle}
+      />
       #{number} {task.title} <input placeholder="Note" />
       <button onClick={() => setVotes(votes + 1)}>
         Votes: {votes}
