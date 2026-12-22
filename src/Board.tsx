@@ -82,19 +82,18 @@ export function Board() {
   }, [open])
 
   useEffect(() => {
-    let ignore = false
-    fetchTasks(boardId)
+    const controller = new AbortController()
+    fetchTasks(boardId, controller.signal)
       .then(data => {
-        if (ignore) return
         dispatch({ type: 'loaded', tasks: data })
         setFetchStatus('ready')
       })
       .catch(() => {
-        if (ignore) return
+        if (controller.signal.aborted) return
         setFetchStatus('error')
       })
     return () => {
-      ignore = true
+      controller.abort()
     }
   }, [boardId, attempt])
 

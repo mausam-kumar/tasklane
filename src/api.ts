@@ -20,10 +20,14 @@ const BOARDS: Record<BoardId, Task[]> = {
 
 const DELAY = { work: 500, home: 1500 }
 
-export function fetchTasks(boardId: BoardId) {
+export function fetchTasks(
+  boardId: BoardId,
+  signal: AbortSignal,
+) {
   console.log('server: GET', boardId)
   return new Promise<Task[]>((resolve, reject) => {
-    setTimeout(() => {
+    const timer = setTimeout(() => {
+      signal.onabort = null
       if (!navigator.onLine) {
         console.log('server: failed', boardId)
         reject(new Error('You are offline'))
@@ -32,5 +36,10 @@ export function fetchTasks(boardId: BoardId) {
       console.log('server: answered', boardId)
       resolve(structuredClone(BOARDS[boardId]))
     }, DELAY[boardId])
+    signal.onabort = () => {
+      clearTimeout(timer)
+      console.log('server: cancelled', boardId)
+      reject(signal.reason)
+    }
   })
 }
