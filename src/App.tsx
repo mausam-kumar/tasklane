@@ -23,8 +23,9 @@ function Panel({ children }: { children: ReactNode }) {
   function handleLike() {
     const next = likes + 1
     setLikes(next)
-    console.log('likes is', likes)
-    console.log('next is', next)
+    setTimeout(() => {
+      console.log('timer sees', likes)
+    }, 3000)
   }
 
   return (
