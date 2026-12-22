@@ -8,6 +8,7 @@ export function Board() {
   const [tasks, setTasks] = useState(TASKS)
   const [text, setText] = useState('')
   const [previous, setPrevious] = useState(tasks)
+  const [hideDone, setHideDone] = useState(false)
 
   function handleAdd() {
     const task = {
@@ -52,6 +53,10 @@ export function Board() {
     setTasks(previous)
   }
 
+  const shown = hideDone
+    ? tasks.filter(t => !t.done)
+    : tasks
+
   return (
     <main>
       <h1>Tasklane</h1>
@@ -62,9 +67,12 @@ export function Board() {
       <button onClick={handleAdd}>Add</button>
       <button onClick={undo}>Undo</button>
       <button onClick={sortByTitle}>Sort A-Z</button>
+      <button onClick={() => setHideDone(!hideDone)}>
+        {hideDone ? 'Show done' : 'Hide done'}
+      </button>
       <Panel>
         <TaskList
-          tasks={tasks}
+          tasks={shown}
           onToggle={toggle}
           onDelete={remove}
           onToggleItem={toggleItem}
