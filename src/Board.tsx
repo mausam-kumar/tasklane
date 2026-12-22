@@ -82,12 +82,20 @@ export function Board() {
   }, [open])
 
   useEffect(() => {
+    let ignore = false
     fetchTasks(boardId)
       .then(data => {
+        if (ignore) return
         dispatch({ type: 'loaded', tasks: data })
         setFetchStatus('ready')
       })
-      .catch(() => setFetchStatus('error'))
+      .catch(() => {
+        if (ignore) return
+        setFetchStatus('error')
+      })
+    return () => {
+      ignore = true
+    }
   }, [boardId, attempt])
 
   useEffect(() => {
