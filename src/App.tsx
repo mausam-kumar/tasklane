@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { saveLike } from './api'
 
 export default function App() {
   return <Board />
@@ -20,17 +21,8 @@ function Panel({ children }: { children: ReactNode }) {
   console.log('Panel rendered')
   const [likes, setLikes] = useState(0)
 
-  function handleLike() {
-    const next = likes + 1
-    setLikes(next)
-    setTimeout(() => {
-      console.log('timer sees', likes)
-    }, 3000)
-  }
-
-  function handleAddThree() {
-    setLikes(l => l + 1)
-    setLikes(l => l + 1)
+  async function handleLike() {
+    await saveLike()
     setLikes(l => l + 1)
   }
 
@@ -39,7 +31,6 @@ function Panel({ children }: { children: ReactNode }) {
       <button onClick={handleLike}>
         Likes: {likes}
       </button>
-      <button onClick={handleAddThree}>+3</button>
       <button onClick={() => setLikes(0)}>Reset</button>
       {children}
     </section>
