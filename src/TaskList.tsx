@@ -1,11 +1,11 @@
-import type { Task } from './tasks'
+import type { Status, Task } from './tasks'
 import { TaskCard } from './TaskCard'
 
 export function TaskList({
-  tasks, onToggle, onDelete, onToggleItem, onEdit,
+  tasks, onMove, onDelete, onToggleItem, onEdit,
 }: {
   tasks: Task[]
-  onToggle: (id: string) => void
+  onMove: (id: string, status: Status) => void
   onDelete: (id: string) => void
   onToggleItem: (id: string, itemId: string) => void
   onEdit: (id: string) => void
@@ -18,7 +18,7 @@ export function TaskList({
           key={task.id}
           number={i + 1}
           task={task}
-          onToggle={() => onToggle(task.id)}
+          onMove={status => onMove(task.id, status)}
           onDelete={() => onDelete(task.id)}
           onToggleItem={itemId =>
             onToggleItem(task.id, itemId)

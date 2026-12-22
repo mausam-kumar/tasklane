@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { TASKS } from './tasks'
+import { TASKS, type Status, type Task } from './tasks'
 import { Panel } from './Panel'
 import { TaskList } from './TaskList'
 import { TaskEditor } from './TaskEditor'
@@ -8,26 +8,24 @@ export function Board() {
   console.log('Board rendered')
   const [tasks, setTasks] = useState(TASKS)
   const [text, setText] = useState('')
-  const [previous, setPrevious] = useState(tasks)
   const [hideDone, setHideDone] = useState(false)
   const [selectedId, setSelectedId] =
     useState<string | null>(null)
 
   function handleAdd() {
-    const task = {
+    const task: Task = {
       id: crypto.randomUUID(),
       title: text,
-      done: false,
+      status: 'todo',
       items: [],
     }
     setTasks([...tasks, task])
     setText('')
   }
 
-  function toggle(id: string) {
-    setPrevious(tasks)
+  function move(id: string, status: Status) {
     setTasks(tasks.map(t =>
-      t.id === id ? { ...t, done: !t.done } : t
+      t.id === id ? { ...t, status } : t
     ))
   }
 
@@ -58,13 +56,10 @@ export function Board() {
     ))
   }
 
-  function undo() {
-    setTasks(previous)
-  }
-
-  const doneCount = tasks.filter(t => t.done).length
+  const doneCount =
+    tasks.filter(t => t.status === 'done').length
   const shown = hideDone
-    ? tasks.filter(t => !t.done)
+    ? tasks.filter(t => t.status !== 'done')
     : tasks
   const selected = tasks.find(t => t.id === selectedId)
 
@@ -77,7 +72,6 @@ export function Board() {
         onChange={e => setText(e.target.value)}
       />
       <button onClick={handleAdd}>Add</button>
-      <button onClick={undo}>Undo</button>
       <button onClick={sortByTitle}>Sort A-Z</button>
       <button onClick={() => setHideDone(!hideDone)}>
         {hideDone ? 'Show done' : 'Hide done'}
@@ -92,7 +86,7 @@ export function Board() {
       <Panel>
         <TaskList
           tasks={shown}
-          onToggle={toggle}
+          onMove={move}
           onDelete={remove}
           onToggleItem={toggleItem}
           onEdit={setSelectedId}

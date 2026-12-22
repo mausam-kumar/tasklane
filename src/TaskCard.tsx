@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import type { Task } from './tasks'
+import type { Status, Task } from './tasks'
 import { CommentBox } from './CommentBox'
 
 export function TaskCard({
-  number, task, onToggle, onDelete, onToggleItem, onEdit,
+  number, task, onMove, onDelete, onToggleItem, onEdit,
 }: {
   number: number
   task: Task
-  onToggle: () => void
+  onMove: (status: Status) => void
   onDelete: () => void
   onToggleItem: (itemId: string) => void
   onEdit: () => void
@@ -17,11 +17,14 @@ export function TaskCard({
 
   return (
     <li>
-      <input
-        type="checkbox"
-        checked={task.done}
-        onChange={onToggle}
-      />
+      <select
+        value={task.status}
+        onChange={e => onMove(e.target.value as Status)}
+      >
+        <option value="todo">To do</option>
+        <option value="doing">Doing</option>
+        <option value="done">Done</option>
+      </select>
       #{number} {task.title} <CommentBox />
       <button onClick={() => setVotes(votes + 1)}>
         Votes: {votes}
