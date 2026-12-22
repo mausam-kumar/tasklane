@@ -28,11 +28,18 @@ function Panel({ children }: { children: ReactNode }) {
     }, 3000)
   }
 
+  function handleAddThree() {
+    setLikes(l => l + 1)
+    setLikes(l => l + 1)
+    setLikes(l => l + 1)
+  }
+
   return (
     <section>
       <button onClick={handleLike}>
         Likes: {likes}
       </button>
+      <button onClick={handleAddThree}>+3</button>
       <button onClick={() => setLikes(0)}>Reset</button>
       {children}
     </section>
