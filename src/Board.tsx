@@ -64,6 +64,13 @@ export function Board() {
     console.log('title effect')
   }, [open])
 
+  useEffect(() => {
+    const storage = { key: 'tasklane-tasks' }
+    const json = JSON.stringify(tasks)
+    localStorage.setItem(storage.key, json)
+    console.log('saved')
+  }, [tasks])
+
   const shown = hideDone
     ? tasks.filter(t => t.status !== 'done')
     : tasks
