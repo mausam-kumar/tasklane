@@ -40,6 +40,16 @@ function Board() {
     ))
   }
 
+  function remove(id: string) {
+    setTasks(tasks.filter(t => t.id !== id))
+  }
+
+  function sortByTitle() {
+    setTasks(tasks.toSorted((a, b) =>
+      a.title.localeCompare(b.title)
+    ))
+  }
+
   function undo() {
     setTasks(previous)
   }
@@ -53,8 +63,13 @@ function Board() {
       />
       <button onClick={handleAdd}>Add</button>
       <button onClick={undo}>Undo</button>
+      <button onClick={sortByTitle}>Sort A-Z</button>
       <Panel>
-        <TaskList tasks={tasks} onToggle={toggle} />
+        <TaskList
+          tasks={tasks}
+          onToggle={toggle}
+          onDelete={remove}
+        />
       </Panel>
     </main>
   )
@@ -80,9 +95,10 @@ function Panel({ children }: { children: ReactNode }) {
   )
 }
 
-function TaskList({ tasks, onToggle }: {
+function TaskList({ tasks, onToggle, onDelete }: {
   tasks: Task[]
   onToggle: (id: string) => void
+  onDelete: (id: string) => void
 }) {
   console.log('TaskList rendered')
   return (
@@ -93,16 +109,18 @@ function TaskList({ tasks, onToggle }: {
           number={i + 1}
           task={task}
           onToggle={() => onToggle(task.id)}
+          onDelete={() => onDelete(task.id)}
         />
       ))}
     </ul>
   )
 }
 
-function TaskCard({ number, task, onToggle }: {
+function TaskCard({ number, task, onToggle, onDelete }: {
   number: number
   task: Task
   onToggle: () => void
+  onDelete: () => void
 }) {
   console.log('TaskCard rendered:', task.title)
   const [votes, setVotes] = useState(0)
@@ -117,6 +135,7 @@ function TaskCard({ number, task, onToggle }: {
       <button onClick={() => setVotes(votes + 1)}>
         Votes: {votes}
       </button>
+      <button onClick={onDelete}>Delete</button>
     </li>
   )
 }
