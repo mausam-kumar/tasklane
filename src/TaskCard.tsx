@@ -3,8 +3,7 @@ import type { Task } from './tasks'
 import { CommentBox } from './CommentBox'
 
 export function TaskCard({
-  number, task, onToggle, onDelete, onToggleItem,
-  onEdit,
+  number, task, onToggle, onDelete, onToggleItem, onEdit,
 }: {
   number: number
   task: Task

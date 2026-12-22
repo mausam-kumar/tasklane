@@ -62,6 +62,7 @@ export function Board() {
     setTasks(previous)
   }
 
+  const doneCount = tasks.filter(t => t.done).length
   const shown = hideDone
     ? tasks.filter(t => !t.done)
     : tasks
@@ -70,6 +71,7 @@ export function Board() {
   return (
     <main>
       <h1>Tasklane</h1>
+      <p>{doneCount} of {tasks.length} done</p>
       <input
         value={text}
         onChange={e => setText(e.target.value)}

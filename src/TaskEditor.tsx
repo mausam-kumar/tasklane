@@ -13,9 +13,7 @@ export function TaskEditor({ task, onSave }: {
         value={draft}
         onChange={e => setDraft(e.target.value)}
       />
-      <button onClick={() => onSave(draft)}>
-        Save
-      </button>
+      <button onClick={() => onSave(draft)}>Save</button>
     </div>
   )
 }
