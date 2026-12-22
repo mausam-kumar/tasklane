@@ -71,6 +71,18 @@ export function Board() {
     console.log('saved')
   }, [tasks])
 
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === '/') setHideDone(h => !h)
+    }
+    window.addEventListener('keydown', onKey)
+    console.log('shortcut on')
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      console.log('shortcut off')
+    }
+  }, [])
+
   const shown = hideDone
     ? tasks.filter(t => t.status !== 'done')
     : tasks
