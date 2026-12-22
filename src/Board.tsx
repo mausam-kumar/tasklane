@@ -3,12 +3,20 @@ import { TASKS, type Status, type Task } from './tasks'
 import { Panel } from './Panel'
 import { TaskList } from './TaskList'
 import { TaskEditor } from './TaskEditor'
+import { FilterBar } from './FilterBar'
+
+const COLUMNS: [Status, string][] = [
+  ['todo', 'To do'],
+  ['doing', 'Doing'],
+  ['done', 'Done'],
+]
 
 export function Board() {
   console.log('Board rendered')
   const [tasks, setTasks] = useState(TASKS)
   const [text, setText] = useState('')
   const [hideDone, setHideDone] = useState(false)
+  const [query, setQuery] = useState('')
   const [selectedId, setSelectedId] =
     useState<string | null>(null)
 
@@ -61,6 +69,11 @@ export function Board() {
   const shown = hideDone
     ? tasks.filter(t => t.status !== 'done')
     : tasks
+  const found = shown.filter(t =>
+    t.title.toLowerCase().includes(query.toLowerCase())
+  )
+  const inColumn = (status: Status) =>
+    found.filter(t => t.status === status)
   const selected = tasks.find(t => t.id === selectedId)
 
   return (
@@ -76,6 +89,7 @@ export function Board() {
       <button onClick={() => setHideDone(!hideDone)}>
         {hideDone ? 'Show done' : 'Hide done'}
       </button>
+      <FilterBar query={query} onQuery={setQuery} />
       {selected && (
         <TaskEditor
           key={selectedId}
@@ -84,13 +98,18 @@ export function Board() {
         />
       )}
       <Panel>
-        <TaskList
-          tasks={shown}
-          onMove={move}
-          onDelete={remove}
-          onToggleItem={toggleItem}
-          onEdit={setSelectedId}
-        />
+        {COLUMNS.map(([status, title]) => (
+          <div key={status}>
+            <h2>{title}</h2>
+            <TaskList
+              tasks={inColumn(status)}
+              onMove={move}
+              onDelete={remove}
+              onToggleItem={toggleItem}
+              onEdit={setSelectedId}
+            />
+          </div>
+        ))}
       </Panel>
     </main>
   )
