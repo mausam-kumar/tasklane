@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { TASKS, type Status, type Task } from './tasks'
+import { useReducer, useState } from 'react'
+import { TASKS, type Status } from './tasks'
+import { tasksReducer } from './tasksReducer'
 import { Panel } from './Panel'
 import { TaskList } from './TaskList'
 import { TaskEditor } from './TaskEditor'
@@ -13,7 +14,8 @@ const COLUMNS: [Status, string][] = [
 
 export function Board() {
   console.log('Board rendered')
-  const [tasks, setTasks] = useState(TASKS)
+  const [tasks, dispatch] =
+    useReducer(tasksReducer, TASKS)
   const [text, setText] = useState('')
   const [hideDone, setHideDone] = useState(false)
   const [query, setQuery] = useState('')
@@ -21,47 +23,36 @@ export function Board() {
     useState<string | null>(null)
 
   function handleAdd() {
-    const task: Task = {
+    dispatch({
+      type: 'added',
       id: crypto.randomUUID(),
       title: text,
-      status: 'todo',
-      items: [],
-    }
-    setTasks([...tasks, task])
+    })
     setText('')
   }
 
   function move(id: string, status: Status) {
-    setTasks(tasks.map(t =>
-      t.id === id ? { ...t, status } : t
-    ))
+    dispatch({ type: 'moved', id, status })
   }
 
   function toggleItem(id: string, itemId: string) {
-    const next = tasks.map(t => {
-      if (t.id !== id) return t
-      const items = t.items.map(i =>
-        i.id === itemId ? { ...i, done: !i.done } : i
-      )
-      return { ...t, items }
-    })
-    setTasks(next)
+    dispatch({ type: 'itemToggled', id, itemId })
   }
 
   function rename(id: string, title: string) {
-    setTasks(tasks.map(t =>
-      t.id === id ? { ...t, title } : t
-    ))
+    dispatch({ type: 'renamed', id, title })
   }
 
   function remove(id: string) {
-    setTasks(tasks.filter(t => t.id !== id))
+    dispatch({ type: 'deleted', id })
+  }
+
+  function clearDone() {
+    dispatch({ type: 'cleared' })
   }
 
   function sortByTitle() {
-    setTasks(tasks.toSorted((a, b) =>
-      a.title.localeCompare(b.title)
-    ))
+    dispatch({ type: 'sorted' })
   }
 
   const doneCount =
@@ -86,6 +77,7 @@ export function Board() {
       />
       <button onClick={handleAdd}>Add</button>
       <button onClick={sortByTitle}>Sort A-Z</button>
+      <button onClick={clearDone}>Clear done</button>
       <button onClick={() => setHideDone(!hideDone)}>
         {hideDone ? 'Show done' : 'Hide done'}
       </button>
