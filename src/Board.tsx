@@ -119,6 +119,7 @@ export function Board() {
     found.filter(t => t.status === status)
   const selected = tasks.find(t => t.id === selectedId)
   const ready = fetchStatus === 'ready'
+  const visibleCount = found.length
 
   return (
     <main>
@@ -147,6 +148,7 @@ export function Board() {
         {hideDone ? 'Show done' : 'Hide done'}
       </button>
       <FilterBar query={query} onQuery={setQuery} />
+      <p>Showing {visibleCount} of {tasks.length}</p>
       {selected && (
         <TaskEditor
           key={selectedId}
