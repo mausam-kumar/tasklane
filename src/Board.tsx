@@ -16,6 +16,7 @@ import { TaskList } from './TaskList'
 import { TaskEditor } from './TaskEditor'
 import { FilterBar } from './FilterBar'
 import { useLocalStorage } from './hooks/useLocalStorage'
+import { useDebounce } from './hooks/useDebounce'
 import {
   TextInput,
   type TextInputHandle,
@@ -42,6 +43,7 @@ export function Board() {
   const [hideDone, setHideDone] =
     useLocalStorage('hide-done', false)
   const [query, setQuery] = useState('')
+  const search = useDebounce(query, 300)
   const [selectedId, setSelectedId] =
     useState<string | null>(null)
   const [boardId, setBoardId] =
@@ -167,7 +169,7 @@ export function Board() {
     ? tasks.filter(t => t.status !== 'done')
     : tasks
   const found = shown.filter(t =>
-    t.title.toLowerCase().includes(query.toLowerCase())
+    t.title.toLowerCase().includes(search.toLowerCase())
   )
   const inColumn = (status: Status) =>
     found.filter(t => t.status === status)
