@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useState, type RefObject } from 'react'
 import type { Status, Task } from './tasks'
 import { CommentBox } from './CommentBox'
 
 export function TaskCard({
   number, task, onMove, onDelete, onToggleItem, onEdit,
+  cards,
 }: {
   number: number
   task: Task
@@ -11,12 +12,18 @@ export function TaskCard({
   onDelete: () => void
   onToggleItem: (itemId: string) => void
   onEdit: () => void
+  cards: RefObject<Map<string, HTMLLIElement>>
 }) {
   console.log('TaskCard rendered:', task.title)
   const [votes, setVotes] = useState(0)
 
   return (
-    <li>
+    <li ref={(node: HTMLLIElement) => {
+      cards.current.set(task.id, node)
+      return () => {
+        cards.current.delete(task.id)
+      }
+    }}>
       <select
         value={task.status}
         onChange={e => onMove(e.target.value as Status)}

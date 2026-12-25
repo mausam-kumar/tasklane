@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { flushSync } from 'react-dom'
 import { type Status, type Task } from './tasks'
 import {
   tasksReducer,
@@ -50,6 +51,7 @@ export function Board() {
     useState<Task | null>(null)
   const timer = useRef(0)
   const inputRef = useRef<TextInputHandle>(null)
+  const cards = useRef(new Map<string, HTMLLIElement>())
 
   function chooseBoard(id: BoardId) {
     setBoardId(id)
@@ -68,13 +70,17 @@ export function Board() {
   }
 
   function handleAdd() {
-    change({
-      type: 'added',
-      id: crypto.randomUUID(),
-      title: text,
+    const id = crypto.randomUUID()
+    flushSync(() => {
+      change({
+        type: 'added',
+        id,
+        title: text,
+      })
     })
     setText('')
     inputRef.current?.focus()
+    cards.current.get(id)?.scrollIntoView()
   }
 
   function move(id: string, status: Status) {
@@ -227,6 +233,7 @@ export function Board() {
               onDelete={remove}
               onToggleItem={toggleItem}
               onEdit={setSelectedId}
+              cards={cards}
             />
           </div>
         ))}
