@@ -43,3 +43,12 @@ export function fetchTasks(
     }
   })
 }
+
+export function saveTasks(
+  boardId: BoardId,
+  tasks: Task[],
+) {
+  const count = tasks.length
+  console.log('server: PUT', boardId, count, 'tasks')
+  BOARDS[boardId] = structuredClone(tasks)
+}

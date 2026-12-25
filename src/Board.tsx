@@ -1,11 +1,18 @@
 import { useEffect, useReducer, useState } from 'react'
 import { type Status } from './tasks'
-import { tasksReducer } from './tasksReducer'
+import {
+  tasksReducer,
+  type Action,
+} from './tasksReducer'
 import { Panel } from './Panel'
 import { TaskList } from './TaskList'
 import { TaskEditor } from './TaskEditor'
 import { FilterBar } from './FilterBar'
-import { fetchTasks, type BoardId } from './api'
+import {
+  fetchTasks,
+  saveTasks,
+  type BoardId,
+} from './api'
 
 const COLUMNS: [Status, string][] = [
   ['todo', 'To do'],
@@ -32,6 +39,7 @@ export function Board() {
   function chooseBoard(id: BoardId) {
     setBoardId(id)
     setFetchStatus('loading')
+    setQuery('')
   }
 
   function retry() {
@@ -39,8 +47,13 @@ export function Board() {
     setAttempt(a => a + 1)
   }
 
+  function change(action: Action) {
+    dispatch(action)
+    saveTasks(boardId, tasksReducer(tasks, action))
+  }
+
   function handleAdd() {
-    dispatch({
+    change({
       type: 'added',
       id: crypto.randomUUID(),
       title: text,
@@ -49,27 +62,27 @@ export function Board() {
   }
 
   function move(id: string, status: Status) {
-    dispatch({ type: 'moved', id, status })
+    change({ type: 'moved', id, status })
   }
 
   function toggleItem(id: string, itemId: string) {
-    dispatch({ type: 'itemToggled', id, itemId })
+    change({ type: 'itemToggled', id, itemId })
   }
 
   function rename(id: string, title: string) {
-    dispatch({ type: 'renamed', id, title })
+    change({ type: 'renamed', id, title })
   }
 
   function remove(id: string) {
-    dispatch({ type: 'deleted', id })
+    change({ type: 'deleted', id })
   }
 
   function clearDone() {
-    dispatch({ type: 'cleared' })
+    change({ type: 'cleared' })
   }
 
   function sortByTitle() {
-    dispatch({ type: 'sorted' })
+    change({ type: 'sorted' })
   }
 
   const doneCount =
