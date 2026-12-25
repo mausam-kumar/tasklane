@@ -15,6 +15,7 @@ import { Panel } from './Panel'
 import { TaskList } from './TaskList'
 import { TaskEditor } from './TaskEditor'
 import { FilterBar } from './FilterBar'
+import { useLocalStorage } from './hooks/useLocalStorage'
 import {
   TextInput,
   type TextInputHandle,
@@ -38,7 +39,8 @@ export function Board() {
   console.log('Board rendered')
   const [tasks, dispatch] = useReducer(tasksReducer, [])
   const [text, setText] = useState('')
-  const [hideDone, setHideDone] = useState(false)
+  const [hideDone, setHideDone] =
+    useLocalStorage('hide-done', false)
   const [query, setQuery] = useState('')
   const [selectedId, setSelectedId] =
     useState<string | null>(null)
@@ -159,7 +161,7 @@ export function Board() {
       window.removeEventListener('keydown', onKey)
       console.log('shortcut off')
     }
-  }, [])
+  }, [setHideDone])
 
   const shown = hideDone
     ? tasks.filter(t => t.status !== 'done')
