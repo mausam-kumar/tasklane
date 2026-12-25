@@ -1,6 +1,7 @@
 import { useState, type RefObject } from 'react'
 import type { Status, Task } from './tasks'
 import { CommentBox } from './CommentBox'
+import { Tooltip } from './Tooltip'
 
 export function TaskCard({
   number, task, onMove, onDelete, onToggleItem, onEdit,
@@ -16,6 +17,8 @@ export function TaskCard({
 }) {
   console.log('TaskCard rendered:', task.title)
   const [votes, setVotes] = useState(0)
+  const [tipAt, setTipAt] =
+    useState<DOMRect | null>(null)
 
   return (
     <li ref={(node: HTMLLIElement) => {
@@ -32,7 +35,23 @@ export function TaskCard({
         <option value="doing">Doing</option>
         <option value="done">Done</option>
       </select>
-      #{number} {task.title} <CommentBox />
+      #{number}{' '}
+      <span
+        onMouseEnter={e => {
+          const title = e.currentTarget
+          setTipAt(title.getBoundingClientRect())
+        }}
+        onMouseLeave={() => setTipAt(null)}
+      >
+        {task.title}
+      </span>{' '}
+      <CommentBox />
+      {tipAt && (
+        <Tooltip
+          anchor={tipAt}
+          text={`${task.items.length} checklist items`}
+        />
+      )}
       <button onClick={() => setVotes(votes + 1)}>
         Votes: {votes}
       </button>
