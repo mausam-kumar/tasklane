@@ -1,6 +1,23 @@
-import type { RefObject } from 'react'
+import {
+  Fragment,
+  type FragmentInstance,
+  type RefObject,
+} from 'react'
 import type { Status, Task } from './tasks'
 import { TaskCard } from './TaskCard'
+
+function watchCards(group: FragmentInstance) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue
+      const el = entry.target
+      console.log('seen:', el.getAttribute('data-title'))
+      observer.unobserve(el)
+    }
+  })
+  group.observeUsing(observer)
+  return () => group.unobserveUsing(observer)
+}
 
 export function TaskList({
   tasks, onMove, onDelete, onToggleItem, onEdit, cards,
@@ -15,6 +32,7 @@ export function TaskList({
   console.log('TaskList rendered')
   return (
     <ul>
+      <Fragment ref={watchCards}>
       {tasks.map((task, i) => (
         <TaskCard
           key={task.id}
@@ -29,6 +47,7 @@ export function TaskList({
           cards={cards}
         />
       ))}
+      </Fragment>
     </ul>
   )
 }

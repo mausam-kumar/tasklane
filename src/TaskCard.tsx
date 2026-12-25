@@ -26,7 +26,7 @@ export function TaskCard({
       return () => {
         cards.current.delete(task.id)
       }
-    }}>
+    }} data-title={task.title}>
       <select
         value={task.status}
         onChange={e => onMove(e.target.value as Status)}

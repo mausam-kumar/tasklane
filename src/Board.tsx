@@ -18,6 +18,7 @@ import { FilterBar } from './FilterBar'
 import { useLocalStorage } from './hooks/useLocalStorage'
 import { useDebounce } from './hooks/useDebounce'
 import { useOnlineStatus } from './hooks/useOnlineStatus'
+import { useInView } from './hooks/useInView'
 import {
   TextInput,
   type TextInputHandle,
@@ -46,6 +47,8 @@ export function Board() {
   const [query, setQuery] = useState('')
   const search = useDebounce(query, 300)
   const online = useOnlineStatus()
+  const [topRef, atTop] =
+    useInView<HTMLHeadingElement>()
   const [selectedId, setSelectedId] =
     useState<string | null>(null)
   const [boardId, setBoardId] =
@@ -181,7 +184,7 @@ export function Board() {
 
   return (
     <main>
-      <h1>Tasklane: {boardId}</h1>
+      <h1 ref={topRef}>Tasklane: {boardId}</h1>
       {!online && <p>Offline</p>}
       <button
         disabled={boardId === 'work'}
@@ -245,6 +248,14 @@ export function Board() {
           </div>
         ))}
       </Panel>
+      {!atTop && (
+        <button
+          style={{ position: 'sticky', bottom: 20 }}
+          onClick={() => scrollTo(0, 0)}
+        >
+          Top
+        </button>
+      )}
     </main>
   )
 }
