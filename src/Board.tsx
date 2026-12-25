@@ -15,6 +15,10 @@ import { TaskList } from './TaskList'
 import { TaskEditor } from './TaskEditor'
 import { FilterBar } from './FilterBar'
 import {
+  TextInput,
+  type TextInputHandle,
+} from './TextInput'
+import {
   fetchTasks,
   saveTasks,
   logVisit,
@@ -45,6 +49,7 @@ export function Board() {
   const [deleted, setDeleted] =
     useState<Task | null>(null)
   const timer = useRef(0)
+  const inputRef = useRef<TextInputHandle>(null)
 
   function chooseBoard(id: BoardId) {
     setBoardId(id)
@@ -69,6 +74,7 @@ export function Board() {
       title: text,
     })
     setText('')
+    inputRef.current?.focus()
   }
 
   function move(id: string, status: Status) {
@@ -177,9 +183,11 @@ export function Board() {
         Home
       </button>
       <p>{doneCount} of {tasks.length} done</p>
-      <input
+      <TextInput
+        ref={inputRef}
         value={text}
-        onChange={e => setText(e.target.value)}
+        onChange={setText}
+        placeholder="New task"
       />
       <button onClick={handleAdd}>Add</button>
       <button onClick={sortByTitle}>Sort A-Z</button>
