@@ -17,6 +17,7 @@ import { TaskEditor } from './TaskEditor'
 import { FilterBar } from './FilterBar'
 import { useLocalStorage } from './hooks/useLocalStorage'
 import { useDebounce } from './hooks/useDebounce'
+import { useOnlineStatus } from './hooks/useOnlineStatus'
 import {
   TextInput,
   type TextInputHandle,
@@ -44,6 +45,7 @@ export function Board() {
     useLocalStorage('hide-done', false)
   const [query, setQuery] = useState('')
   const search = useDebounce(query, 300)
+  const online = useOnlineStatus()
   const [selectedId, setSelectedId] =
     useState<string | null>(null)
   const [boardId, setBoardId] =
@@ -180,6 +182,7 @@ export function Board() {
   return (
     <main>
       <h1>Tasklane: {boardId}</h1>
+      {!online && <p>Offline</p>}
       <button
         disabled={boardId === 'work'}
         onClick={() => chooseBoard('work')}

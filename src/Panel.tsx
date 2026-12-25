@@ -1,11 +1,13 @@
 import { useState, type ReactNode } from 'react'
 import { saveLike } from './api'
+import { useOnlineStatus } from './hooks/useOnlineStatus'
 
 export function Panel({ children }: {
   children: ReactNode
 }) {
   console.log('Panel rendered')
   const [likes, setLikes] = useState(0)
+  const online = useOnlineStatus()
 
   async function handleLike() {
     await saveLike()
@@ -14,7 +16,7 @@ export function Panel({ children }: {
 
   return (
     <section>
-      <button onClick={handleLike}>
+      <button onClick={handleLike} disabled={!online}>
         Likes: {likes}
       </button>
       <button onClick={() => setLikes(0)}>Reset</button>
