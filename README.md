@@ -32,6 +32,17 @@ The code-along project from the React series on YouTube. Each tag is the code at
 | e07-ch2 | E07 chapter 2: race conditions |
 | e07-ch3 | E07 chapter 3: AbortController |
 | e07-end | E07 chapter 4: what effects still don't do (end of E07) |
+| e08-ch1 | E08 · You might not need an effect, chapter 1: calculate it, don't sync it |
+| e08-ch2 | E08 chapter 2: event logic goes in the handler |
+| e08-end | E08 chapter 3: useEffectEvent (end of E08; also tagged e08-ch3) |
+| e09-ch1 | E09 · Refs and the DOM, chapter 1: refs remember without rendering |
+| e09-ch2 | E09 chapter 2: refs to DOM nodes, ref as a prop |
+| e09-ch3 | E09 chapter 3: flushSync and ref callbacks |
+| e09-end | E09 chapter 4: measure before paint with useLayoutEffect (end of E09) |
+| e10-ch1 | E10 · Custom hooks and outside stores, chapter 1: hooks share logic, not state |
+| e10-ch2 | E10 chapter 2: designing a hook's API |
+| e10-ch3 | E10 chapter 3: useSyncExternalStore |
+| e10-end | E10 chapter 4: watching elements (end of E10) |
 
 To get one checkpoint:
 
