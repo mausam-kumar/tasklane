@@ -52,3 +52,10 @@ export function saveTasks(
   console.log('server: PUT', boardId, count, 'tasks')
   BOARDS[boardId] = structuredClone(tasks)
 }
+
+export function logVisit(
+  boardId: BoardId,
+  hideDone: boolean,
+) {
+  console.log('analytics: visit', boardId, hideDone)
+}

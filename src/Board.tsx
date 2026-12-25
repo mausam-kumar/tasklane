@@ -1,4 +1,9 @@
-import { useEffect, useReducer, useState } from 'react'
+import {
+  useEffect,
+  useEffectEvent,
+  useReducer,
+  useState,
+} from 'react'
 import { type Status } from './tasks'
 import {
   tasksReducer,
@@ -11,6 +16,7 @@ import { FilterBar } from './FilterBar'
 import {
   fetchTasks,
   saveTasks,
+  logVisit,
   type BoardId,
 } from './api'
 
@@ -94,12 +100,17 @@ export function Board() {
     console.log('title effect')
   }, [open])
 
+  const onLoaded = useEffectEvent((id: BoardId) => {
+    logVisit(id, hideDone)
+  })
+
   useEffect(() => {
     const controller = new AbortController()
     fetchTasks(boardId, controller.signal)
       .then(data => {
         dispatch({ type: 'loaded', tasks: data })
         setFetchStatus('ready')
+        onLoaded(boardId)
       })
       .catch(() => {
         if (controller.signal.aborted) return
