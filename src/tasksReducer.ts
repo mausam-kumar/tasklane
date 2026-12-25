@@ -9,6 +9,7 @@ export type Action =
   | { type: 'itemToggled'; id: string; itemId: string }
   | { type: 'cleared' }
   | { type: 'loaded'; tasks: Task[] }
+  | { type: 'restored'; task: Task }
 
 export function tasksReducer(
   tasks: Task[],
@@ -54,6 +55,8 @@ export function tasksReducer(
       return tasks.filter(t => t.status !== 'done')
     case 'loaded':
       return action.tasks
+    case 'restored':
+      return [...tasks, action.task]
     default: {
       const unhandled: never = action
       throw new Error('Unknown action: ' + unhandled)

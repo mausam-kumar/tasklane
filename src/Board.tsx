@@ -2,9 +2,10 @@ import {
   useEffect,
   useEffectEvent,
   useReducer,
+  useRef,
   useState,
 } from 'react'
-import { type Status } from './tasks'
+import { type Status, type Task } from './tasks'
 import {
   tasksReducer,
   type Action,
@@ -41,6 +42,9 @@ export function Board() {
   const [fetchStatus, setFetchStatus] =
     useState<FetchStatus>('loading')
   const [attempt, setAttempt] = useState(0)
+  const [deleted, setDeleted] =
+    useState<Task | null>(null)
+  const timer = useRef(0)
 
   function chooseBoard(id: BoardId) {
     setBoardId(id)
@@ -81,6 +85,18 @@ export function Board() {
 
   function remove(id: string) {
     change({ type: 'deleted', id })
+    setDeleted(tasks.find(t => t.id === id) ?? null)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => {
+      setDeleted(null)
+    }, 5000)
+  }
+
+  function undo() {
+    if (!deleted) return
+    clearTimeout(timer.current)
+    change({ type: 'restored', task: deleted })
+    setDeleted(null)
   }
 
   function clearDone() {
@@ -173,6 +189,12 @@ export function Board() {
       </button>
       <FilterBar query={query} onQuery={setQuery} />
       <p>Showing {visibleCount} of {tasks.length}</p>
+      {deleted && (
+        <p>
+          Deleted: {deleted.title}{' '}
+          <button onClick={undo}>Undo</button>
+        </p>
+      )}
       {selected && (
         <TaskEditor
           key={selectedId}
